@@ -1,0 +1,37 @@
+{
+  "id": "percentage",
+  "goal": "修复百分比计算中的负数错误，保留其余已约定的行为。",
+  "acceptance": [
+    "负整数和负小数都返回 0。",
+    "保留 0 到 100 之间的值，包含两端和小数。",
+    "超过 100 的值返回 100。",
+    "输入为 NaN 时仍返回 NaN。"
+  ],
+  "builders": [
+    {
+      "id": "math",
+      "goal": "修复 clampPercentage 的下限处理，沿用现有函数签名。",
+      "dependsOn": [],
+      "read": ["percentage.mjs", "percentage.test.mjs"],
+      "write": ["percentage.mjs"],
+      "context": ["range"]
+    }
+  ],
+  "checks": [
+    {
+      "id": "percentage-test",
+      "file": "percentage.test.mjs",
+      "covers": [0, 1, 2, 3],
+      "regression": true
+    }
+  ],
+  "maxRounds": 3,
+  "timeoutMs": 15000,
+  "context": [
+    {
+      "id": "range",
+      "text": "输入是 JavaScript 数值。范围内的小数无需取整，NaN 保留给上游判断数据是否有效。"
+    }
+  ],
+  "rules": ["保持命名导出 clampPercentage。", "使用原有测试验证新旧实现，保持测试文件不变。"]
+}

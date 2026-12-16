@@ -1,0 +1,14 @@
+{
+  "name": "devdelivery-workshop",
+  "version": "2.0.0-workshop.1",
+  "license": "MIT",
+  "private": true,
+  "description": "A local evidence-based delivery workflow for VS Code and GitHub Copilot",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "demo": "node bin/dd.mjs demo orders",
+    "demo:percentage": "node bin/dd.mjs demo percentage",
+    "test": "node --test test/cli.test.mjs test/contract.test.mjs test/report.test.mjs test/workflow.test.mjs"
+  }
+}

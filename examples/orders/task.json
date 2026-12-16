@@ -1,0 +1,54 @@
+{
+  "id": "orders",
+  "goal": "为订单列表增加 CSV 导出功能，按用户的数据范围导出，并提供明确的下载或失败提示。",
+  "acceptance": [
+    "只有具备导出权限且具有有效店铺标识的用户才能导出。其余请求返回 403，不带订单内容。",
+    "只导出当前店铺的订单，按输入顺序保留编号和商品名。",
+    "CSV 使用 id,item 表头和 CRLF 行尾，正确处理逗号、双引号和换行。空结果只保留表头。",
+    "成功时前端生成名为 orders.csv 的下载指令，内容与后端返回的 CSV 完全相同。",
+    "权限不足时显示‘没有导出权限’，其他失败或响应缺失时显示‘导出失败，请稍后重试’，均不产生下载指令。"
+  ],
+  "builders": [
+    {
+      "id": "api",
+      "goal": "实现 exportOrders，检查用户权限，筛选订单并输出 CSV。",
+      "dependsOn": [],
+      "read": ["api.mjs", "orders.test.mjs"],
+      "write": ["api.mjs"],
+      "context": ["api"]
+    },
+    {
+      "id": "ui",
+      "goal": "实现 exportAction，将服务响应转换为下载指令或面向用户的提示。",
+      "dependsOn": [],
+      "read": ["ui.mjs", "orders.test.mjs"],
+      "write": ["ui.mjs"],
+      "context": ["ui"]
+    }
+  ],
+  "checks": [
+    {
+      "id": "orders-test",
+      "file": "orders.test.mjs",
+      "covers": [0, 1, 2, 3, 4],
+      "regression": true
+    }
+  ],
+  "maxRounds": 3,
+  "timeoutMs": 15000,
+  "context": [
+    {
+      "id": "api",
+      "text": "用户信息由上游提供。canExport 必须是布尔值 true，storeId 必须是非空且不全为空白的字符串。订单包含 storeId、id 和 item。"
+    },
+    {
+      "id": "ui",
+      "text": "仅返回普通对象。下载时返回 kind 为 download 的对象，附 filename 和 content。出错时返回 kind 为 error 的对象，只附 message。"
+    }
+  ],
+  "rules": [
+    "保持两个模块的命名导出和测试文件不变。",
+    "接口成功时返回 status 为 200 的对象并附 csv 字符串。拒绝时只返回 status 为 403 的对象。",
+    "使用内存数据和纯函数。无需网络、文件下载或浏览器环境。"
+  ]
+}
