@@ -1,14 +1,17 @@
 # 参与改进
 
-先运行两个练习，查看本地 HTML 报告与原始日志，再选择一个能够明确验收的小改动。
+使用 Node.js 22+ 和 npm，在仓库根目录安装浏览器检查依赖，再运行自动化测试和两项离线练习。GitHub Actions 在 Node.js 22 和 24 上执行同样的命令。
 
 ```sh
+npm run setup
 npm test
 node bin/dd.mjs demo percentage
 node bin/dd.mjs demo orders
 ```
 
-项目使用 Node.js 22 或更高版本，没有第三方运行依赖。GitHub Actions 在 Node.js 22 和 24 上执行同样的检查。
+`npm run setup` 安装 `playwright-core`，检查本机浏览器，必要时下载 Chromium。单独运行两个 `demo` 只需 Node.js 内置模块。上述检查都不请求模型。手动执行 `npm run app -- "需求"` 会通过 GitHub Copilot CLI 调用模型，消耗用量并可能产生费用。
+
+改动 App Studio 时，请按[使用指南](docs/app-studio.md)区分 Agent 发现、委派、浏览器验收和面板显示。报告预览结果时注明客户端、`running`、`shown` 和收到的 `method`。`npm run test:desktop` 需要本机 VS Code 和图形桌面，验证的是预览扩展。
 
 ## 提交一个改动
 

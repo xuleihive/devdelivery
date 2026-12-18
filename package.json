@@ -5,10 +5,22 @@
   "private": true,
   "description": "A local evidence-based delivery workflow for VS Code and GitHub Copilot",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "demo": "node bin/dd.mjs demo orders",
     "demo:percentage": "node bin/dd.mjs demo percentage",
-    "test": "node --test test/cli.test.mjs test/contract.test.mjs test/report.test.mjs test/workflow.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "test:desktop": "node editor/smoke.mjs",
+    "setup": "node bin/setup.mjs",
+    "setup:vscode": "node bin/setup.mjs --vscode",
+    "app": "node bin/app.mjs",
+    "preview": "node bin/studio.mjs preview",
+    "stop": "node bin/studio.mjs stop",
+    "studio:check": "node bin/setup.mjs --check"
+  },
+  "devDependencies": {
+    "playwright-core": "1.62.1"
   }
 }

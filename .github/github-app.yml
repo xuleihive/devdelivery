@@ -1,0 +1,6 @@
+# Optional manual fallback for clients without Canvas support.
+scripts:
+  - name: Run App Studio Preview
+    command: node bin/studio.mjs preview
+server_ready_pattern: 'App Studio ready (http://127\.0\.0\.1:[0-9]+/)'
+auto_open_in_browser: true

@@ -1,0 +1,29 @@
+{
+  "name": "app-studio-preview",
+  "displayName": "App Studio Preview",
+  "description": "Open a verified App Studio app in a side-by-side editor on your local VS Code desktop.",
+  "publisher": "xuleihive",
+  "version": "1.0.0",
+  "license": "MIT",
+  "engines": { "vscode": "^1.95.0" },
+  "categories": ["Other"],
+  "extensionKind": ["ui"],
+  "main": "./extension.cjs",
+  "activationEvents": [
+    "workspaceContains:.github/agents/app-studio.agent.md",
+    "workspaceContains:.devdelivery/preview.json"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": false },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "appStudio.openPreview",
+        "title": "Open App Preview",
+        "category": "App Studio"
+      }
+    ]
+  }
+}

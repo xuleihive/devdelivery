@@ -1,16 +1,45 @@
 # DevDelivery
 
-**用 GitHub Copilot 组织一次可以验收的交付。** 同一组回归测试放回旧代码，会抓到你刚刚修好的缺陷吗？这个项目用两组可以亲手运行的练习回答这个问题，并演示多人分工时，怎样让审查意见和测试记录始终对应同一份代码。
+**用一句话让 GitHub Copilot 的 App Studio 构建本地交互网页。** 多个 Agent 分工实现界面和逻辑，在桌面和手机宽度下操作页面。验收通过后，App Studio 启动本机服务并请求在右侧打开应用。
 
-[English](README.en.md) · [15 分钟工作坊](docs/workshop.md) · [运行器与任务契约](docs/runtime.md) · [设计与取舍](docs/architecture.md)
+[English](README.en.md) · [App Studio 使用与排查](docs/app-studio.md) · [DevDelivery 离线练习](#devdelivery-离线练习) · [15 分钟工作坊](docs/workshop.md) · [运行器](docs/runtime.md) · [架构](docs/architecture.md)
 
-## 一分钟跑通
+## 在 GitHub Copilot 桌面应用里试一次
 
-准备 Node.js 22 或更高版本。项目只用 Node 内置模块，无需安装依赖。离线演练也无需登录 Copilot。
+准备 Git、Node.js 22+ 和 npm，登录支持自定义 Agent 和子 Agent 的 GitHub Copilot。首次安装会检查本机浏览器，必要时下载 Chromium。
 
 ```sh
 git clone https://github.com/xuleihive/devdelivery.git
 cd devdelivery
+npm run setup
+```
+
+1. 点 **Sessions** 旁的 **+** → **Add local folder or repository** → **Open**，选择刚克隆的 `devdelivery` 根目录。选择 **This computer** 和 **Current checkout**。
+2. 在 **Review repository trust** 中核对并信任 [App Studio 扩展](.github/extensions/app-studio/) 和 [Run App Studio Preview 脚本](.github/github-app.yml)。跳过信任仍能选 Agent，但项目扩展会被禁用。
+3. 在聊天框输入 `/agent app-studio` 并提交。看到 **Agent changed to App Studio** 后，发送下面的需求：
+
+> 帮我构建一个中文双队记分牌，蓝队和红队各有一个加分按钮，可以撤销最近一次加分，刷新保留比分，完成后在右侧打开本地预览。
+
+![Copilot 实际生成的双队记分牌，浏览器在 1280px 下分别给两队加了两分](docs/app-studio-scoreboard.png)
+
+试着给蓝队加一分，再给红队加两分。刷新后比分应为 **1 : 2**，按一次撤销应变成 **1 : 1**。图片是一次实际生成的结果，每次的界面可能不同。
+
+在 macOS 桌面应用中已验证上述 Agent 切换。`/agent` 列表中的 `app-studio` 和 `devdelivery` 来自这个仓库，已有的个人 `dev-delivery` 可以同时保留。无需开启 **Allow all**。实际委派与预览取决于客户端能力、权限和验收结果。
+
+应用导出到 `apps/<runId>/`。若右侧未显示，可在 **Run** 中选择 **Run App Studio Preview**，或用 `node bin/studio.mjs status` 获取本机链接。`running: true` 表示服务可用，`shown: true` 表示收到过显示回执。[继续修改、切换版本和停止预览](docs/app-studio.md#确认显示继续修改)。
+
+## 也可以用 VS Code 或终端
+
+- **VS Code 桌面版**：克隆后直接运行 `npm run setup:vscode`，它包含基础安装和[预览扩展](editor/README.md)。打开仓库根目录，执行 **Developer: Reload Window**，在 Copilot Chat 里选择 **App Studio**。
+- **终端**：完成 `npm run setup` 并登录 GitHub Copilot CLI 后，执行 `npm run app -- "帮我构建一个能新增、完成和删除任务的本地看板"`。用浏览器打开输出的网址。
+
+**用量与费用**：`npm run app` 会调用 Copilot CLI 请求模型。和在聊天中创建应用一样，会消耗 Copilot 用量，可能按[账户套餐与计费设置](https://docs.github.com/en/copilot/reference/copilot-billing)产生费用。
+
+## DevDelivery 离线练习
+
+想先了解测试如何抓住旧代码中的缺陷？克隆后在仓库根目录执行以下命令。两个练习只依赖 Node.js 22+ 内置模块，无需运行 `setup`、登录 Copilot 或调用模型。
+
+```sh
 node bin/dd.mjs demo percentage
 node bin/dd.mjs demo orders
 ```
@@ -26,7 +55,7 @@ node bin/dd.mjs demo orders
 
 ![订单演练的本地 HTML 报告，展示测试对照、验收条件与角色意见](docs/report.png)
 
-## 在 VS Code 里让 Copilot 完成一次任务
+## 在 VS Code 里用 DevDelivery 做订单练习
 
 1. 打开仓库根目录，使用已登录 GitHub Copilot 且支持自定义 Agent 和子 Agent 的 VS Code 会话。
 2. 在聊天的 Agent 选择器中选 **DevDelivery**。如果没有看到它，检查工作区自定义项是否已加载，再新建会话。
@@ -38,9 +67,9 @@ node bin/dd.mjs demo orders
 最后给出本地报告、通过的检查和仍未覆盖的场景。
 ```
 
-协作模式使用 `start` 创建任务。主控负责委派并调用本地运行器。运行器按依赖生成工作目录和任务包，接收产物，执行固定测试，再等待 Reviewer 和 Verifier 分别返回报告。角色调用由 Copilot 宿主提供，命令行本身不会发起模型请求。支持提示文件的 VS Code Local 会话还可以尝试 `/deliver orders`。
+协作模式使用 `start` 创建任务。主控负责委派并调用本地运行器。运行器按依赖生成工作目录和任务包，接收产物，执行固定测试，再等待 Reviewer 和 Verifier 分别返回报告。角色调用由 Copilot 宿主提供，`node bin/dd.mjs` 本身不会发起模型请求。支持提示文件的 VS Code Local 会话还可以尝试 `/deliver orders`。
 
-已验证本地运行器、手动协作协议与离线演练。当前发布尚未完成真实 Copilot 会话中的端到端委派验证，宿主工具权限与调用行为需要在自己的环境中确认。
+本地运行器、手动协作协议与离线演练已有测试。要确认这次协作由不同角色实际完成，请在自己的 Copilot 会话中查看委派记录，并对照报告中的运行编号和候选版本。
 
 遇到缺失的委派能力时，主控会按角色说明指出卡在哪一步。也可以用[手动练习](docs/workshop.md#手动走完一次协作)理解每个交接动作。
 
@@ -81,13 +110,14 @@ node bin/dd.mjs next my-task
 
 | 目录 | 适合从哪里读起 |
 | --- | --- |
-| [七个 Agent](.github/agents/) | 从主控看按需委派，再看每个角色独立交付什么 |
+| [两个主控和六个专业 Agent](.github/agents/) | App Studio 与 DevDelivery 如何委派同一组角色 |
+| [应用验收](src/studio-browser.mjs) | 浏览器操作、断言、两种屏幕宽度和截图 |
 | [证据检查 Skill](.github/skills/dd-evidence/SKILL.md) | 按验收条件复核代码、基线和日志 |
 | [两个练习](examples/) | 目标、固定测试、起始代码和参考实现 |
 | [本地运行器](src/) | 依赖、范围检查、集成、状态、报告与恢复 |
 | [自动化测试](test/) | 观察过期报告、写入冲突、缺少证据时的实际处理 |
 
-运行 `npm test` 检查项目。练习起始代码特意保留了缺陷，直接对它们执行测试会看到预期的失败。
+首次运行 `npm run setup` 后执行 `npm test` 检查项目。练习起始代码特意保留了缺陷，直接对它们执行测试会看到预期的失败。
 
 本项目面向可信的本地 Node.js 小型任务。独立目录和工具配置可以减少误写，测试进程仍拥有当前用户的系统权限。只运行自己核实过的源码与测试。运行器不会验证模型身份、自动修改原工程或部署到生产环境。
 

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "initialization": "module",
+  "canvases": [
+    {
+      "id": "app-studio-preview",
+      "displayName": "App Studio Preview",
+      "description": "Open the running App Studio web app in this session's side panel. Use the current preview nonce as the instance ID.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "runId": { "type": "string" },
+          "candidate": { "type": "string" },
+          "nonce": { "type": "string" }
+        },
+        "required": ["runId", "candidate", "nonce"],
+        "additionalProperties": false
+      }
+    }
+  ]
+}
