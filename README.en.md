@@ -1,12 +1,12 @@
 # DevDelivery
 
-**Describe a local web app in one sentence.** App Studio uses GitHub Copilot agents to build the interface and behavior, then checks the app in a real browser at desktop and phone widths. Once accepted, it starts a local server and requests a preview in the right panel.
+**Follow a multi-agent workflow with GitHub Copilot in the VS Code Agents window.** Send one request and watch the coordinator delegate analysis, planning, implementation, integration and independent checks. **App Studio** is a custom agent in this repository. It can coexist with your personal **Dev Delivery** and the **DevDelivery** agent used in the order exercise below.
 
 [中文](README.md) · [App Studio guide (Chinese)](docs/app-studio.md) · [Offline demos](#devdelivery-offline-demos) · [15-minute workshop](docs/workshop.md) · [CLI and task contract](docs/runtime.md) · [Architecture](docs/architecture.md)
 
-## Start in the GitHub Copilot desktop app
+## Start in VS Code
 
-Use Git, Node.js 22+, npm and a signed-in Copilot client with custom agents and subagent support. Setup checks for a local browser and downloads Chromium if needed.
+Use Git, Node.js 22+, npm and VS Code desktop. Sign in to GitHub Copilot with access to custom agents and subagents. In a terminal, run:
 
 ```sh
 git clone https://github.com/xuleihive/devdelivery.git
@@ -14,26 +14,28 @@ cd devdelivery
 npm run setup
 ```
 
-1. Select **+** beside **Sessions** → **Add local folder or repository** → **Open**. Pick the cloned `devdelivery` folder, **This computer** and **Current checkout**.
-2. In **Review repository trust**, review and accept the [App Studio extension](.github/extensions/app-studio/) and the [Run App Studio Preview script](.github/github-app.yml). Skipping trust lets you select the agent but disables repository extensions.
-3. Enter `/agent app-studio` in chat and submit it. When you see **Agent changed to App Studio**, try this prompt:
+1. Click **Open in Agents** in VS Code. In the window with **New Session**, **Automations** and **Customizations**, select **＋ New Session** at the top left.
+2. Above the input, choose **This Computer**. Click the current workspace name → **Open Folder…** → select the cloned `devdelivery` root. Review the path and select **Trust Folder & Continue**. Check that the workspace says `devdelivery`, using **Branch** and **Copilot**.
+3. Type `/agent`, press **Tab**, select **App Studio** and press **Enter**. Look for `Selected agent: App Studio`. **Autopilot** controls execution mode, not the agent selection.
+4. Send this request and approve the necessary actions when prompted:
 
 > Build a Chinese scoreboard for a blue team and a red team. Give each team a button to add one point, let me undo the most recent point and keep the scores after a refresh. Open the local preview on the right.
+
+**Verified in VS Code 1.151.1 on macOS:** the agent selection and startup check. Confirm delegation in the session as described below.
+
+## Follow the handoffs
+
+Look for subagent calls in chat. **DD Analyst** extracts requirements and **DD Planner** specifies acceptance scenarios. Look for two **DD Builder** calls, one for the interface and one for behavior. Watch how **DD Integrator** handles mismatched assumptions, then check whether **DD Reviewer** and **DD Verifier** independently inspect the same candidate.
+
+Run `node bin/studio.mjs status app-1234abcd` with your actual run ID to compare rounds, checks and next steps. **Use the call history in chat to verify actual delegation.** [Follow each step and any rework (Chinese)](docs/app-studio.md#跟踪一次真实委派).
+
+After acceptance, check the session’s **Browser** panel. If it did not open, paste the local URL from `node bin/studio.mjs status` there.
 
 ![An actual Copilot build during a browser check at 1280px. Each team has scored twice.](docs/app-studio-scoreboard.png)
 
 Try adding one blue point and two red points. Refresh to check the score is still **1 : 2**, then undo to get **1 : 1**. Each generation can produce a different design.
 
-We verified agent selection in the macOS app. The repository provides `app-studio` and `devdelivery`, which can appear alongside a personal `dev-delivery` in `/agent`. You can approve tools individually. Delegation and display depend on the client, permissions and acceptance results.
-
-Find the exported HTML, CSS and JavaScript in `apps/<runId>/`. If the panel stays closed, use **Run** → **Run App Studio Preview** or open the URL from `node bin/studio.mjs status`. The field `running: true` confirms a live server. Only `shown: true` confirms the preview received a display acknowledgment. Use `npm run stop` to stop the server.
-
-## VS Code or terminal
-
-- **VS Code desktop**: After cloning, run `npm run setup:vscode` for both setup and the [preview extension](editor/README.md). Open the repository root, run **Developer: Reload Window** and select **App Studio** in Copilot Chat.
-- **Terminal**: After `npm run setup`, sign in to GitHub Copilot CLI. Run `npm run app -- "Build a local task board with add, complete and delete actions"` and open the printed URL.
-
-**Usage and cost:** `npm run app` sends model requests through Copilot CLI. Like building an app in chat, this consumes Copilot usage and may incur charges depending on your [plan and billing settings](https://docs.github.com/en/copilot/reference/copilot-billing).
+Model requests consume Copilot usage and may incur charges depending on your [plan and billing settings](https://docs.github.com/en/copilot/reference/copilot-billing). [Optional terminal workflow (Chinese)](docs/app-studio.md#可选的终端用法).
 
 ## DevDelivery offline demos
 
@@ -112,7 +114,7 @@ The runner checks the exported copy against the candidate fingerprint. Merging a
 | Local HTML report | [Report renderer](src/report.mjs) |
 | Examples of rejected reports and retries | [Workflow tests](test/workflow.test.mjs) |
 
-Run `npm run setup` once, then `npm test` to check the project itself. The exercise baselines deliberately contain failing tests, so use the project test script to limit discovery to the project's own test suite.
+Run `npm test` to check the project itself. Run `npm run setup` once before the first test. The exercise baselines deliberately contain failing tests, so use the project test script to limit discovery to the project's own test suite.
 
 ## License
 

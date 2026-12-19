@@ -1,12 +1,12 @@
 # DevDelivery
 
-**用一句话让 GitHub Copilot 的 App Studio 构建本地交互网页。** 多个 Agent 分工实现界面和逻辑，在桌面和手机宽度下操作页面。验收通过后，App Studio 启动本机服务并请求在右侧打开应用。
+**在 VS Code 的 Agents 窗口里用 GitHub Copilot 体验多 Agent 协作。** 你只需发一句需求，再看主控如何委派分析、规划、开发、集成和独立验收任务。**App Studio** 是这个仓库提供的自定义 Agent，直接在聊天里选。它与已有的个人 **Dev Delivery**、下方订单练习用的 **DevDelivery** 可以共存。
 
 [English](README.en.md) · [App Studio 使用与排查](docs/app-studio.md) · [DevDelivery 离线练习](#devdelivery-离线练习) · [15 分钟工作坊](docs/workshop.md) · [运行器](docs/runtime.md) · [架构](docs/architecture.md)
 
-## 在 GitHub Copilot 桌面应用里试一次
+## 在 VS Code 开始
 
-准备 Git、Node.js 22+ 和 npm，登录支持自定义 Agent 和子 Agent 的 GitHub Copilot。首次安装会检查本机浏览器，必要时下载 Chromium。
+准备 Git、Node.js 22+、npm 和 VS Code 桌面版。登录 GitHub Copilot，确认账号支持自定义 Agent 和子 Agent。首次在终端执行：
 
 ```sh
 git clone https://github.com/xuleihive/devdelivery.git
@@ -14,26 +14,28 @@ cd devdelivery
 npm run setup
 ```
 
-1. 点 **Sessions** 旁的 **+** → **Add local folder or repository** → **Open**，选择刚克隆的 `devdelivery` 根目录。选择 **This computer** 和 **Current checkout**。
-2. 在 **Review repository trust** 中核对并信任 [App Studio 扩展](.github/extensions/app-studio/) 和 [Run App Studio Preview 脚本](.github/github-app.yml)。跳过信任仍能选 Agent，但项目扩展会被禁用。
-3. 在聊天框输入 `/agent app-studio` 并提交。看到 **Agent changed to App Studio** 后，发送下面的需求：
+1. 在 VS Code 点 **Open in Agents**。如果左侧已有 **New Session、Automations、Customizations**，你就在目标窗口。点左上角 **＋ New Session**（Mac：⌘N）。
+2. 在输入框上方选择 **This Computer**，点旁边的**当前工作区名称** → **Open Folder…**，选刚克隆的 `devdelivery` 根目录。核对路径后选择 **Trust Folder & Continue**。确认工作区显示 `devdelivery`，使用 **Branch** 和 **Copilot**。
+3. 在输入框键入 `/agent`，按 **Tab** 展开角色，选 **App Studio**，按 **Enter**。确认聊天里出现 `Selected agent: App Studio`。**Autopilot** 控制执行模式，不负责选择角色。
+4. 发送下面一句需求，按提示批准本次操作：
 
 > 帮我构建一个中文双队记分牌，蓝队和红队各有一个加分按钮，可以撤销最近一次加分，刷新保留比分，完成后在右侧打开本地预览。
+
+**实测范围（macOS，VS Code 1.151.1）：** 已从新克隆的仓库选择 App Studio，看到会话开始执行环境检查。后续委派需要按下方步骤在会话里核对。
+
+## 看懂这次协作
+
+先看聊天里的子 Agent 调用记录。**DD Analyst** 提炼需求，**DD Planner** 设计验收场景。接着找两次 **DD Builder** 调用：一个做界面，一个写交互。重点看 **DD Integrator** 如何处理两边约定不一致的情况，以及 **DD Reviewer** 和 **DD Verifier** 是否独立检查同一版本。
+
+拿到运行编号后，用 `node bin/studio.mjs status app-1234abcd`（换成实际编号）对照轮次、检查结果和下一步。**判断是否发生了真实委派，要看聊天里的调用记录。** [逐步核对协作与返工](docs/app-studio.md#跟踪一次真实委派)。
+
+验收通过后，在当前会话右侧查看 **Browser**。若没有自动打开，把 `node bin/studio.mjs status` 返回的本机网址粘到该面板。
 
 ![Copilot 实际生成的双队记分牌，浏览器在 1280px 下分别给两队加了两分](docs/app-studio-scoreboard.png)
 
 试着给蓝队加一分，再给红队加两分。刷新后比分应为 **1 : 2**，按一次撤销应变成 **1 : 1**。图片是一次实际生成的结果，每次的界面可能不同。
 
-在 macOS 桌面应用中已验证上述 Agent 切换。`/agent` 列表中的 `app-studio` 和 `devdelivery` 来自这个仓库，已有的个人 `dev-delivery` 可以同时保留。无需开启 **Allow all**。实际委派与预览取决于客户端能力、权限和验收结果。
-
-应用导出到 `apps/<runId>/`。若右侧未显示，可在 **Run** 中选择 **Run App Studio Preview**，或用 `node bin/studio.mjs status` 获取本机链接。`running: true` 表示服务可用，`shown: true` 表示收到过显示回执。[继续修改、切换版本和停止预览](docs/app-studio.md#确认显示继续修改)。
-
-## 也可以用 VS Code 或终端
-
-- **VS Code 桌面版**：克隆后直接运行 `npm run setup:vscode`，它包含基础安装和[预览扩展](editor/README.md)。打开仓库根目录，执行 **Developer: Reload Window**，在 Copilot Chat 里选择 **App Studio**。
-- **终端**：完成 `npm run setup` 并登录 GitHub Copilot CLI 后，执行 `npm run app -- "帮我构建一个能新增、完成和删除任务的本地看板"`。用浏览器打开输出的网址。
-
-**用量与费用**：`npm run app` 会调用 Copilot CLI 请求模型。和在聊天中创建应用一样，会消耗 Copilot 用量，可能按[账户套餐与计费设置](https://docs.github.com/en/copilot/reference/copilot-billing)产生费用。
+聊天会消耗 Copilot 用量，费用取决于[套餐与计费设置](https://docs.github.com/en/copilot/reference/copilot-billing)。[可选的终端用法](docs/app-studio.md#可选的终端用法)。
 
 ## DevDelivery 离线练习
 
@@ -117,7 +119,7 @@ node bin/dd.mjs next my-task
 | [本地运行器](src/) | 依赖、范围检查、集成、状态、报告与恢复 |
 | [自动化测试](test/) | 观察过期报告、写入冲突、缺少证据时的实际处理 |
 
-首次运行 `npm run setup` 后执行 `npm test` 检查项目。练习起始代码特意保留了缺陷，直接对它们执行测试会看到预期的失败。
+执行 `npm test` 检查项目。首次测试前请运行 `npm run setup`。练习起始代码特意保留了缺陷，直接对它们执行测试会看到预期的失败。
 
 本项目面向可信的本地 Node.js 小型任务。独立目录和工具配置可以减少误写，测试进程仍拥有当前用户的系统权限。只运行自己核实过的源码与测试。运行器不会验证模型身份、自动修改原工程或部署到生产环境。
 

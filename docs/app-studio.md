@@ -1,10 +1,10 @@
-# App Studio：从一句需求到右侧预览
+# 在 VS Code 里用 App Studio 组织多 Agent 协作
 
-**App Studio** 适合做本地看板、计算器、记事本这类交互式网页。它在当前仓库里生效，保留你已有的 **Dev Delivery** 和仓库里的 **DevDelivery**。生成的应用使用原生 HTML、CSS、JavaScript 和浏览器存储，不包含后端、真实登录或外部 API。
+**App Studio** 是[仓库提供的自定义 Agent](../.github/agents/app-studio.agent.md)，在 VS Code 的 Agents 窗口用 Copilot 选择即可。它适合用 HTML、CSS、JavaScript 和浏览器存储做本地交互网页，不包含后端、真实登录或外部 API。原有的 **Dev Delivery** 和订单练习的 **DevDelivery** 可以继续使用。
 
-## 第一次打开 GitHub Copilot App
+## 第一次使用
 
-准备 Git、Node.js 22+、npm，并登录支持自定义 Agent 和子 Agent 的 GitHub Copilot。首次安装需要联网。在终端执行：
+准备 Git、Node.js 22+、npm 和 VS Code 桌面版，登录支持自定义 Agent 和子 Agent 的 GitHub Copilot。
 
 ```sh
 git clone https://github.com/xuleihive/devdelivery.git
@@ -12,16 +12,30 @@ cd devdelivery
 npm run setup
 ```
 
-`setup` 安装浏览器检查依赖，优先使用本机 Chrome、Edge 或 Chromium，找不到时下载 Chromium。看到 `Browser ready` 后，在 GitHub Copilot 桌面应用中：
-
-1. 点 **Sessions** 旁的 **+** → **Add local folder or repository** → **Open**，选择刚才的 `devdelivery` 文件夹。有些版本的入口叫 **Open local folder**。
-2. 选 **This computer** 和 **Current checkout**，让会话用到刚安装好依赖的这份代码。在 **Review repository trust** 中核对并信任 [App Studio 扩展](../.github/extensions/app-studio/)和 [Run App Studio Preview 脚本](../.github/github-app.yml)。跳过信任仍能选择 Agent，但项目扩展会被禁用。
-3. 在聊天框输入 `/agent app-studio` 并提交。看到 **Agent changed to App Studio** 就切换成功了。也可以用输入框下方的 Agent 选择器。**Autopilot** 控制执行模式，权限可按提示逐项批准，无需选择 **Allow all**。
-4. 直接发送这句话，无需写任务文件：
+1. 在 VS Code 点 **Open in Agents**。如果左侧已有 **New Session、Automations、Customizations**，你就在目标窗口。点左上角 **＋ New Session**（Mac：⌘N）。
+2. 在输入框上方选择 **This Computer**，点旁边的**当前工作区名称** → **Open Folder…**，选刚克隆的 `devdelivery` 根目录。核对路径后选择 **Trust Folder & Continue**。确认工作区显示 `devdelivery`，使用 **Branch** 和 **Copilot**。
+3. 在输入框键入 `/agent`，按 **Tab** 展开角色，选 **App Studio**，按 **Enter**。确认聊天里出现 `Selected agent: App Studio`。**Autopilot** 控制执行模式，不负责选择角色。
+4. 发送下面一句需求，按提示批准本次操作：
 
 > 帮我做一个读书清单，可以添加书名、标记已读、筛选未读和删除。空书名不能保存，刷新后保留清单。请用手机和桌面宽度验收，通过后在右侧打开。
 
-可以在聊天里观察需求分析、规划、界面和逻辑两路开发、集成、独立审查与验证。浏览器会在 **390px 和 1280px** 下实际操作页面。状态达到 `ACCEPTED` 后，运行器将三个网页文件导出到 `apps/<runId>/`，在本机启动服务，Agent 请求打开右侧 **App Studio Preview**。
+**实测范围（macOS，VS Code 1.151.1）：** 已从新克隆的仓库选择 App Studio，看到会话开始执行环境检查。后续委派需要按下方步骤在会话里核对。
+
+## 跟踪一次真实委派
+
+在聊天中查看每次子 Agent 调用的任务与返回结果。界面如果折叠了工具调用，可以展开查看。以读书清单为例：
+
+| 在聊天中找什么 | 核对哪次交接 |
+| --- | --- |
+| **DD Analyst** → **DD Planner** | “空书名不能保存”是否变成了可执行的检查？刷新后如何验证数据还在？ |
+| 两次 **DD Builder** 调用 | 界面和交互各由谁负责？双方约定的按钮、列表选择器是否一致？ |
+| **DD Integrator** | 只读核对两份提交的接口，告诉主控能否集成。 |
+| 主控调用本地运行器 | 在 390px、1280px 下实际操作页面。若检查失败，找失败步骤和下一轮修复。 |
+| **DD Reviewer** 与 **DD Verifier** | 两份独立结论是否指向同一运行编号、轮次和候选版本？ |
+
+从 `start` 的输出找到 `runId`。可以另开终端执行 `node bin/studio.mjs status app-1234abcd`，把编号换成本次实际值。`round` 是轮次，`next` 列出下一步，`checks` 给出检查结果。若出现 `REWORK`，看主控是否把具体失败步骤交还给 Builder，再检查新一轮。`ACCEPTED` 后，应用导出到 `apps/<runId>/`，本机服务启动，主控尝试用本次会话的内置 Browser 打开应用。
+
+本地报告能核实候选与检查结果。要证明发生了多 Agent 协作，还要看到聊天中的实际调用。只看到文字总结时，可以追问：“请列出本次实际调用的子 Agent、各自任务、返回结果和运行编号。缺少委派的步骤请明确说明。” 对照调用记录核实；没有记录的步骤视为未确认。
 
 ## 确认显示，继续修改
 
@@ -29,8 +43,7 @@ npm run setup
 
 | 返回值 | 含义和下一步 |
 | --- | --- |
-| `running: true`、`shown: true` | 当前预览收到过显示回执。`method: copilot-canvas` 表示右侧 Canvas 可见时收到了页面就绪信号。手动关闭面板后回执仍保留。 |
-| `running: true`、`shown: false` | 服务可用，尚未确认显示。可直接打开 `url`，或在 Copilot App 的 **Run** 菜单运行 **Run App Studio Preview**，让集成浏览器打开最近通过的应用。普通浏览器不会写 Canvas 回执。 |
+| `running: true` | 服务已启动。打开当前会话右侧的 **Browser**，核对地址与 `url` 是否一致，实际操作页面。内置 Browser 不写编辑器扩展回执，`shown: false` 不能判定它是否显示。 |
 | `running: false` | 没有运行中的预览。已有通过验收的版本时，用 `npm run preview` 重开最近一次预览。 |
 
 第二次发送下面的需求，把 `app-1234abcd` 换成实际编号：
@@ -45,9 +58,8 @@ npm run preview -- app-1234abcd           # 切回指定的已验收版本
 npm run stop                              # 停止本机预览
 ```
 
-## 换用 VS Code 或终端
+## 可选的终端用法
 
-- **VS Code 桌面版**：克隆后直接运行 `npm run setup:vscode`，它包含基础安装和本地预览扩展。打开受信任的仓库根目录，执行 **Developer: Reload Window**，在 Copilot Chat 中选择 **App Studio**。若右侧编辑组没打开，执行 **App Studio: Open App Preview**。详见[扩展安装与排查](../editor/README.md)。
 - **终端**：先运行 `npm run setup`，再安装并登录 GitHub Copilot CLI。用 `npm run app -- "帮我做一个能添加、完成和删除任务的看板，刷新后保留任务"`，打开输出的本机链接。纯终端没有右侧面板。
 
 **模型用量**：`npm run app` 通过 Copilot CLI 请求模型。它和聊天建应用都会消耗 Copilot 用量，可能按[套餐与计费设置](https://docs.github.com/en/copilot/reference/copilot-billing)产生费用。只想看工作流时，可运行 `node bin/dd.mjs demo orders`，离线练习不请求模型。
@@ -56,10 +68,11 @@ npm run stop                              # 停止本机预览
 
 ## 常见问题
 
-- **只看到原来的 Dev Delivery**：确认打开的文件夹直接包含 [`.github/agents/app-studio.agent.md`](../.github/agents/app-studio.agent.md)，检查当前分支，再新建本机会话输入 `/agent`。在 macOS 桌面应用中已验证仓库的 `app-studio`、`devdelivery` 和原有个人 `dev-delivery` 可以同时列出，无需复制到个人配置。若无法委派，检查客户端版本及组织是否允许自定义 Agent 和子 Agent。
+- **没有 App Studio**：核对新会话的工作区是否为包含 [`.github/agents/app-studio.agent.md`](../.github/agents/app-studio.agent.md) 的本地仓库。选择 Copilot，在输入框键入 `/agent` 按 Tab，无需复制到个人目录。
+
+- **看不到子 Agent 调用**：确认已选择 **App Studio**，检查当前会话的委派工具是否可用、组织策略是否允许使用子 Agent。若无法委派，请主控指出缺失的角色和阻塞原因。离线练习只演示本地验收，不能证明真实委派。
+- **右侧没显示**：确认 `ACCEPTED` 后运行 `node bin/studio.mjs status`，将返回的网址粘贴到当前会话的 **Browser**。
+
 - **浏览器或依赖缺失**：运行 `npm run studio:check`，按提示重新执行 `npm run setup`。非标准安装位置可用环境变量 `APP_STUDIO_BROWSER` 指向浏览器可执行文件。
 - **新会话看不到依赖或上一次应用**：检查会话是否创建了另一个 worktree。安装的依赖、应用和验收记录都只保存在各自的目录里。回到原来的 checkout 可继续使用，也可以在新的 worktree 根目录重新运行 `npm run setup`。
-- **可以切换 Agent，但没有 Canvas 或 Run 脚本**：回到 **Review repository trust** 检查是否信任当前版本的配置和扩展。若客户端或组织策略不支持，直接打开 `status` 返回的 `http://127.0.0.1:端口/`。
 - **没有生成新版**：用 `node bin/studio.mjs status <runId>` 查看原因。`REWORK` 表示需要按失败步骤返工，最多三轮；`BLOCKED` 或 `STALE` 时先解决阻塞或核对文件变动。若提示导出目录内容不同，先移走并保留手动修改的副本，再重开预览。
-
-[GitHub 官方说明：本机会话](https://docs.github.com/en/copilot/how-tos/github-copilot-app/agent-sessions) · [选择 Agent](https://docs.github.com/en/copilot/how-tos/github-copilot-app/customize-github-copilot-app) · [Canvas](https://docs.github.com/en/copilot/how-tos/github-copilot-app/working-with-canvas-extensions) · [仓库配置](https://docs.github.com/en/copilot/reference/github-copilot-app-reference/repository-configuration)

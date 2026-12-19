@@ -37,7 +37,8 @@ function install() {
       : spawnSync(command, ['--install-extension', file], { cwd: root, stdio: 'inherit' })
     if (result.error?.code === 'ENOENT') continue
     if (result.status === 0) {
-      console.log('已安装 App Studio Preview。在 VS Code 中打开项目，已打开时请运行 Developer: Reload Window。')
+      console.log('已安装普通编辑器窗口的 App Studio Preview。VS Code Agents 窗口可直接使用内置 Browser。')
+      console.log('Agents → New Session → 选择本仓库 → 在 Copilot 输入框键入 /agent 后按 Tab → 选 App Studio 并回车。')
       return
     }
     break

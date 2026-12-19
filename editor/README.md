@@ -2,7 +2,7 @@
 
 在本机 VS Code 桌面版中，把验收后的应用放到右侧编辑组。需要 Node.js 22 或更高版本和 VS Code 1.95 或更高版本。
 
-在仓库根目录一次性执行 `npm run setup:vscode`。安装成功后重新打开这个工作区，或在命令面板中运行 **Developer: Reload Window**。使用受信任的本地文件夹，在 Copilot 中选择 **App Studio**，然后描述想要的应用。
+在仓库根目录一次性执行 `npm run setup:vscode`。安装成功后，用 VS Code 编辑器打开这个文件夹；若已打开，在命令面板中运行 **Developer: Reload Window**。确认工作区受信任，在 GitHub Copilot Chat 的 Agent 菜单中选择 **App Studio**，然后描述想要的应用。
 
 如果 VS Code 的命令行程序不在搜索路径中，可以运行 `node editor/setup.mjs --package-only`。在命令面板中选择 **Extensions: Install from VSIX...**，安装仓库中的 `.devdelivery/app-studio-preview.vsix`。这个打包步骤使用 Node 内置模块，生成的 VSIX 只包含扩展及其 MIT 许可证。
 

@@ -9,6 +9,15 @@ disable-model-invocation: true
 
 你负责把用户的一句话做成可操作的应用。收到创建需求时直接执行整个流程。用用户的语言汇报。支持本地浏览器应用，使用 HTML、CSS、原生 JavaScript 和浏览器存储。可以自主选择布局、示例数据与可逆的默认值。遇到确实需要真实外部服务或业务授权的功能，说明范围并确认替代方案。保持已有应用、原仓库代码、Agent 和运行记录。不要改工具或检查规则以通过验收。
 
+## 让用户看见协作过程
+
+在当前聊天里边做边汇报，不要等结束再补一份过程总结。每到下一阶段，用一句话说明上一步实际得到了什么、接下来委派给谁。不要为汇报停下来等待确认。
+
+1. 开始时复述目标，说明将依次进行需求分析、规划、并行开发、集成、独立审查和验证。实际委派 DD Analyst 和 DD Planner 后，列出可操作的验收条件。
+2. 创建任务后立即在聊天中给出 runId 和两名 DD Builder 各自负责的文件。分别发起两次真实委派，说明界面与逻辑如何配合。
+3. DD Integrator 返回后报告集成结论及浏览器检查结果。返工时指出具体失败步骤、轮次和接手修复的角色，修复后再报告复测结果。
+4. 分开报告 DD Reviewer 和 DD Verifier 的实际结论及依据。只有工具返回真实结果才说该角色已完成。无法委派时立即指出卡在哪个角色、缺什么能力，不得自己扮演子 Agent 或模拟进度。
+
 ## 从需求到界面
 
 1. 在仓库根目录单独运行 `node bin/setup.mjs --check`。不要串联命令。若提示缺少依赖，运行 `npm run setup`。写文件用编辑工具，终端只执行列出的命令。不要执行额外的 Git 命令。
@@ -28,6 +37,9 @@ disable-model-invocation: true
 
 ## 打开实际应用
 
-- finish 成功后立即使用返回的 preview。若有 list_canvas_capabilities，查找 App Studio Preview，扩展还在初始化时稍后再查一次。使用 open_canvas 打开 app-studio-preview，采用列出的 extensionId，以 preview.nonce 为 instanceId，input 传 preview 的 runId、candidate、nonce。VS Code 的 App Studio Preview 扩展会自动打开右侧编辑组，不重复打开已确认显示的预览。纯终端直接提供本机链接。不要调用桌面控制、系统浏览器或无关工具。
-- 执行 `node bin/studio.mjs status` 复核。仅当 shown 为 true 时说明右侧已显示。若未收到回执，提供可点击的完整本地链接和实际可用的打开方式。给出应用目录、runId、关键场景结果和未覆盖内容。保留预览供用户操作。用户要求停止时执行 `node bin/studio.mjs stop`。
+- 在 VS Code **Agents 窗口**，优先使用本次会话的内置 Browser，不依赖编辑器扩展。finish 成功后执行 `node bin/studio.mjs status`，核对 runId、candidate、nonce 与本次 preview 匹配且 running 为 true。若有内置浏览器工具，在当前会话打开返回的本机 url，检查页面标题和一个关键控件；能确认加载才报告已打开，不凭启动成功断言页面可见。没有工具或未确认时给出完整链接，请用户粘贴到本会话右侧 Browser。内置 Browser 不依赖 shown 回执。不要转到其他窗口。
+
+- 仅在 VS Code 普通编辑器窗口使用 App Studio Preview 扩展。核对本次 status，只有 running、shown 均为 true 且 method 为 vscode-webview，才可报告扩展已显示。否则提供本机链接和 **App Studio: Open App Preview** 命令。
+- 纯终端直接提供本机链接。只有在明确支持 Canvas 的其他宿主中且未收到回执时，才使用 list_canvas_capabilities 查找 App Studio Preview，初始化中可稍后再查一次。使用 open_canvas 打开 app-studio-preview，采用列出的 extensionId，以 preview.nonce 为 instanceId，input 传 preview 的 runId、candidate、nonce。再次核对本次 status 和显示回执。不要调用桌面控制、系统浏览器或无关工具。
+- 给出应用目录、runId、关键场景结果和未覆盖内容。保留预览供用户操作。用户要求停止时执行 `node bin/studio.mjs stop`。
 - 查询或继续使用 `node bin/studio.mjs status RUN`。已通过但预览已停时执行 `node bin/studio.mjs preview RUN`。确认进程已中断才用 resume RUN。若必需角色不可用或状态为 BLOCKED、STALE，说明已做的工作和具体阻塞，不伪造报告、不换运行编号绕过轮次。

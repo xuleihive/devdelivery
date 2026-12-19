@@ -35,7 +35,8 @@ async function setup() {
   }
   console.log('App Studio · Node ' + process.versions.node + ' · ' + agent)
   if (!checkOnly && !process.argv.includes('--vscode')) {
-    console.log('在 GitHub Copilot App 中打开此仓库根目录。核对项目扩展后，输入 /agent app-studio 并提交，然后描述你的应用。')
+    console.log('VS Code → Agents → New Session → This Computer → 选择当前仓库作为工作区（Branch）。')
+    console.log('在 Copilot 输入框键入 /agent，按 Tab，选 App Studio 后回车。看到 Selected agent: App Studio 后发送需求。')
   }
   if (process.argv.includes('--vscode')) run(process.execPath, ['editor/setup.mjs'])
 }

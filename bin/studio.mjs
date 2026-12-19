@@ -5,8 +5,10 @@ const args = process.argv.slice(2)
 if (!args.length || ['-h','--help','help'].includes(args[0])) {
   console.log([
     'App Studio / Node 22+',
-    '  npm run setup                       安装浏览器检查依赖',
-    '  npm run app -- "描述你的应用"         通过 Copilot CLI 启动 App Studio',
+    '  npm run setup                       为 VS Code Agents 窗口准备浏览器检查环境',
+    '  New Session → 选择本仓库 → 键入 /agent 后按 Tab → 选 App Studio 并回车',
+    '  npm run setup:vscode                可选：另装普通编辑器窗口的右侧预览扩展',
+    '  npm run app -- "描述你的应用"         可选：通过 Copilot CLI 启动 App Studio',
     '  node bin/studio.mjs start BRIEF.json',
     '  node bin/studio.mjs stage|integrate|retry|resume RUN',
     '  node bin/studio.mjs return RUN "原因"',

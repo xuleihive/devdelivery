@@ -18,7 +18,7 @@ const args = [
 ]
 const run = spawnSync('copilot', args, { stdio: 'inherit' })
 if (run.error?.code === 'ENOENT') {
-  console.error('未找到 GitHub Copilot CLI。也可以在 GitHub Copilot App 中选 App Studio，直接发送你的需求。')
+  console.error('未找到 GitHub Copilot CLI。npm run app 是可选的终端入口。请在 VS Code 的 Agents 窗口新建会话，选择本仓库，键入 /agent 后按 Tab，选 App Studio 并回车。')
   process.exit(1)
 }
 if (run.status !== 0) process.exit(run.status || 1)
