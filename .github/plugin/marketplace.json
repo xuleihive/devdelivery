@@ -1,0 +1,12 @@
+{
+  "name": "xuleihive-delivery",
+  "owner": { "name": "xuleihive" },
+  "plugins": [
+    {
+      "name": "devdelivery",
+      "version": "1.0.0",
+      "source": "./plugins/devdelivery",
+      "description": "Build and preview local web apps with a visible team of GitHub Copilot agents. 一句话发起多 Agent 协作。"
+    }
+  ]
+}

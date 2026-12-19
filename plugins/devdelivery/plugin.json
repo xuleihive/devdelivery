@@ -1,0 +1,9 @@
+{
+  "name": "devdelivery",
+  "version": "1.0.0",
+  "description": "Build local web apps from a natural-language request. Follow real handoffs between analysis, planning, two builders, integration, review and verification.",
+  "author": { "name": "xuleihive" },
+  "repository": "https://github.com/xuleihive/devdelivery",
+  "license": "MIT",
+  "keywords": ["multi-agent", "copilot", "devdelivery", "web-apps"]
+}

@@ -1,41 +1,39 @@
 # DevDelivery
 
-**在 VS Code 的 Agents 窗口里用 GitHub Copilot 体验多 Agent 协作。** 你只需发一句需求，再看主控如何委派分析、规划、开发、集成和独立验收任务。**App Studio** 是这个仓库提供的自定义 Agent，直接在聊天里选。它与已有的个人 **Dev Delivery**、下方订单练习用的 **DevDelivery** 可以共存。
+**在 VS Code 的 Agents 窗口里，用一句话让 GitHub Copilot 分工开发。** 一次导入协调流程和六个专业角色，直接在对话中看它们如何交接任务。
 
-[English](README.en.md) · [App Studio 使用与排查](docs/app-studio.md) · [DevDelivery 离线练习](#devdelivery-离线练习) · [15 分钟工作坊](docs/workshop.md) · [运行器](docs/runtime.md) · [架构](docs/architecture.md)
+[![一键导入到 VS Code](https://img.shields.io/badge/VS_Code-一键导入_DevDelivery-007ACC?style=for-the-badge)](https://vscode.dev/redirect?url=vscode%3A%2F%2Fchat-plugin%2Finstall%3Fsource%3Dxuleihive%252Fdevdelivery%26plugin%3Ddevdelivery)
 
-## 在 VS Code 开始
+[一键导入到 VS Code](https://vscode.dev/redirect?url=vscode%3A%2F%2Fchat-plugin%2Finstall%3Fsource%3Dxuleihive%252Fdevdelivery%26plugin%3Ddevdelivery) · [English](README.en.md) · [插件说明与排查](plugins/devdelivery/README.md)
 
-准备 Git、Node.js 22+、npm 和 VS Code 桌面版。登录 GitHub Copilot，确认账号支持自定义 Agent 和子 Agent。首次在终端执行：
+1. 点击上方按钮，允许浏览器打开 VS Code，核对来源 **xuleihive/devdelivery**，按 VS Code 提示确认安装 **devdelivery** 插件。
+2. 在 **Agents** 窗口使用已登录的 **Copilot** 会话。没有项目也能试：选择 **New Quick Chat**（**No Workspace**），直接发送：
 
-```sh
-git clone https://github.com/xuleihive/devdelivery.git
-cd devdelivery
-npm run setup
-```
+> 用 DevDelivery 帮我构建一个中文计数器，加一、重置，刷新保留数值。
 
-1. 在 VS Code 点 **Open in Agents**。如果左侧已有 **New Session、Automations、Customizations**，你就在目标窗口。点左上角 **＋ New Session**（Mac：⌘N）。
-2. 在输入框上方选择 **This Computer**，点旁边的**当前工作区名称** → **Open Folder…**，选刚克隆的 `devdelivery` 根目录。核对路径后选择 **Trust Folder & Continue**。确认工作区显示 `devdelivery`，使用 **Branch** 和 **Copilot**。
-3. 在输入框键入 `/agent`，按 **Tab** 展开角色，选 **App Studio**，按 **Enter**。确认聊天里出现 `Selected agent: App Studio`。**Autopilot** 控制执行模式，不负责选择角色。
-4. 发送下面一句需求，按提示批准本次操作：
+无需克隆仓库、打开文件夹、运行终端命令或输入 `/agent`。插件保留你已有的个人 **Dev Delivery**。Copilot 根据语义选择 Skill，建议在需求里写明 **用 DevDelivery**。如果已有会话还没加载插件，新建一次 Quick Chat 再试。
 
-> 帮我构建一个中文双队记分牌，蓝队和红队各有一个加分按钮，可以撤销最近一次加分，刷新保留比分，完成后在右侧打开本地预览。
+## 看哪里能确认团队真的在协作？
 
-**实测范围（macOS，VS Code 1.151.1）：** 已从新克隆的仓库选择 App Studio，看到会话开始执行环境检查。后续委派需要按下方步骤在会话里核对。
+展开当前对话中的子 Agent 调用记录，逐步核对任务和返回结果：
 
-## 看懂这次协作
+| 阶段 | 计数器示例中要观察的交接 |
+| --- | --- |
+| 分析 → 规划 | Analyst 和 Planner 如何把“刷新保留数值”变成可执行的验收步骤？ |
+| 并行开发 | 找到两次 Builder 调用：谁负责界面，谁负责计数逻辑？双方怎样约定按钮和数值显示区域？ |
+| 集成 | Integrator 是否核对了按键和事件绑定？有问题时，谁接手返工？ |
+| 独立验收 | Reviewer 和 Verifier 是否分别给出了对同一版本的审查意见与测试结果？ |
 
-先看聊天里的子 Agent 调用记录。**DD Analyst** 提炼需求，**DD Planner** 设计验收场景。接着找两次 **DD Builder** 调用：一个做界面，一个写交互。重点看 **DD Integrator** 如何处理两边约定不一致的情况，以及 **DD Reviewer** 和 **DD Verifier** 是否独立检查同一版本。
+只看到主控的文字总结，无法确认真实委派。右侧 **Browser** 预览取决于当前会话的工具和权限。如果能打开页面，试着加两次、刷新、重置，再刷新，数值应依次为 **2、2、0、0**。
 
-拿到运行编号后，用 `node bin/studio.mjs status app-1234abcd`（换成实际编号）对照轮次、检查结果和下一步。**判断是否发生了真实委派，要看聊天里的调用记录。** [逐步核对协作与返工](docs/app-studio.md#跟踪一次真实委派)。
+[插件源码](plugins/devdelivery/) · [Copilot 用量与计费](https://docs.github.com/en/copilot/reference/copilot-billing) · [MIT 许可证](LICENSE)
 
-验收通过后，在当前会话右侧查看 **Browser**。若没有自动打开，把 `node bin/studio.mjs status` 返回的本机网址粘到该面板。
+<details>
+<summary>可选：仓库版 App Studio、离线练习和工作坊材料（插件用户可以跳过）</summary>
 
-![Copilot 实际生成的双队记分牌，浏览器在 1280px 下分别给两队加了两分](docs/app-studio-scoreboard.png)
+[App Studio 使用与排查](docs/app-studio.md) · [15 分钟工作坊](docs/workshop.md) · [运行器](docs/runtime.md) · [架构](docs/architecture.md)
 
-试着给蓝队加一分，再给红队加两分。刷新后比分应为 **1 : 2**，按一次撤销应变成 **1 : 1**。图片是一次实际生成的结果，每次的界面可能不同。
-
-聊天会消耗 Copilot 用量，费用取决于[套餐与计费设置](https://docs.github.com/en/copilot/reference/copilot-billing)。[可选的终端用法](docs/app-studio.md#可选的终端用法)。
+以下内容针对本地仓库里的独立练习。若想研究验收报告、返工和版本绑定，再克隆本仓库。
 
 ## DevDelivery 离线练习
 
@@ -122,5 +120,7 @@ node bin/dd.mjs next my-task
 执行 `npm test` 检查项目。首次测试前请运行 `npm run setup`。练习起始代码特意保留了缺陷，直接对它们执行测试会看到预期的失败。
 
 本项目面向可信的本地 Node.js 小型任务。独立目录和工具配置可以减少误写，测试进程仍拥有当前用户的系统权限。只运行自己核实过的源码与测试。运行器不会验证模型身份、自动修改原工程或部署到生产环境。
+
+</details>
 
 项目采用 [MIT 许可证](LICENSE)。欢迎参考[参与改进](CONTRIBUTING.md)提出建议。

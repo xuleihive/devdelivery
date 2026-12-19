@@ -1,41 +1,39 @@
 # DevDelivery
 
-**Follow a multi-agent workflow with GitHub Copilot in the VS Code Agents window.** Send one request and watch the coordinator delegate analysis, planning, implementation, integration and independent checks. **App Studio** is a custom agent in this repository. It can coexist with your personal **Dev Delivery** and the **DevDelivery** agent used in the order exercise below.
+**Ask GitHub Copilot to build an app in the VS Code Agents window.** Import one workflow and six specialist roles, then follow the handoffs in your conversation.
 
-[中文](README.md) · [App Studio guide (Chinese)](docs/app-studio.md) · [Offline demos](#devdelivery-offline-demos) · [15-minute workshop](docs/workshop.md) · [CLI and task contract](docs/runtime.md) · [Architecture](docs/architecture.md)
+[![Import DevDelivery into VS Code](https://img.shields.io/badge/VS_Code-Import_DevDelivery-007ACC?style=for-the-badge)](https://vscode.dev/redirect?url=vscode%3A%2F%2Fchat-plugin%2Finstall%3Fsource%3Dxuleihive%252Fdevdelivery%26plugin%3Ddevdelivery)
 
-## Start in VS Code
+[Import into VS Code](https://vscode.dev/redirect?url=vscode%3A%2F%2Fchat-plugin%2Finstall%3Fsource%3Dxuleihive%252Fdevdelivery%26plugin%3Ddevdelivery) · [中文](README.md) · [Plugin guide and troubleshooting](plugins/devdelivery/README.md)
 
-Use Git, Node.js 22+, npm and VS Code desktop. Sign in to GitHub Copilot with access to custom agents and subagents. In a terminal, run:
+1. Click the button, allow your browser to open VS Code, check the source **xuleihive/devdelivery**, and confirm installation of the **devdelivery** plugin in VS Code.
+2. Use a signed-in **Copilot** session in the **Agents** window. To try it without a project, choose **New Quick Chat** (**No Workspace**) and send:
 
-```sh
-git clone https://github.com/xuleihive/devdelivery.git
-cd devdelivery
-npm run setup
-```
+> Use DevDelivery to build a counter with Chinese labels. Let me add one, reset the count and keep the value after a refresh.
 
-1. Click **Open in Agents** in VS Code. In the window with **New Session**, **Automations** and **Customizations**, select **＋ New Session** at the top left.
-2. Above the input, choose **This Computer**. Click the current workspace name → **Open Folder…** → select the cloned `devdelivery` root. Review the path and select **Trust Folder & Continue**. Check that the workspace says `devdelivery`, using **Branch** and **Copilot**.
-3. Type `/agent`, press **Tab**, select **App Studio** and press **Enter**. Look for `Selected agent: App Studio`. **Autopilot** controls execution mode, not the agent selection.
-4. Send this request and approve the necessary actions when prompted:
+No clone, folder picker, terminal command or `/agent` required. You can keep your existing personal **Dev Delivery** agent. Copilot selects skills by matching the request to their descriptions, so mention **DevDelivery** by name. If an existing session hasn't picked up the plugin, start a fresh Quick Chat.
 
-> Build a Chinese scoreboard for a blue team and a red team. Give each team a button to add one point, let me undo the most recent point and keep the scores after a refresh. Open the local preview on the right.
+## Follow the actual handoffs
 
-**Verified in VS Code 1.151.1 on macOS:** the agent selection and startup check. Confirm delegation in the session as described below.
+Expand the subagent calls in the conversation and inspect the tasks and results:
 
-## Follow the handoffs
+| Stage | What to look for in the counter example |
+| --- | --- |
+| Analysis → planning | How do the Analyst and Planner turn persistence across reloads into a concrete test? |
+| Parallel development | Look for two Builder calls, one for the interface and one for the logic. How do they agree on the controls and display? |
+| Integration | Does the Integrator check that the buttons match their event handlers? Who handles a mismatch? |
+| Independent checks | Do the Reviewer and Verifier give separate findings for the same version? |
 
-Look for subagent calls in chat. **DD Analyst** extracts requirements and **DD Planner** specifies acceptance scenarios. Look for two **DD Builder** calls, one for the interface and one for behavior. Watch how **DD Integrator** handles mismatched assumptions, then check whether **DD Reviewer** and **DD Verifier** independently inspect the same candidate.
+A written recap alone cannot confirm delegation. The **Browser** preview on the right depends on session tools and permissions. If the page opens, increment twice, refresh, reset, then refresh again. Expect **2, 2, 0, 0**.
 
-Run `node bin/studio.mjs status app-1234abcd` with your actual run ID to compare rounds, checks and next steps. **Use the call history in chat to verify actual delegation.** [Follow each step and any rework (Chinese)](docs/app-studio.md#跟踪一次真实委派).
+[Plugin source](plugins/devdelivery/) · [Copilot usage and billing](https://docs.github.com/en/copilot/reference/copilot-billing) · [MIT license](LICENSE)
 
-After acceptance, check the session’s **Browser** panel. If it did not open, paste the local URL from `node bin/studio.mjs status` there.
+<details>
+<summary>Optional: repository-based App Studio, offline demos and workshop materials</summary>
 
-![An actual Copilot build during a browser check at 1280px. Each team has scored twice.](docs/app-studio-scoreboard.png)
+[App Studio guide (Chinese)](docs/app-studio.md) · [15-minute workshop](docs/workshop.md) · [CLI and task contract](docs/runtime.md) · [Architecture](docs/architecture.md)
 
-Try adding one blue point and two red points. Refresh to check the score is still **1 : 2**, then undo to get **1 : 1**. Each generation can produce a different design.
-
-Model requests consume Copilot usage and may incur charges depending on your [plan and billing settings](https://docs.github.com/en/copilot/reference/copilot-billing). [Optional terminal workflow (Chinese)](docs/app-studio.md#可选的终端用法).
+The following exercises use a separate local runner. Clone this repository only if you want to explore the reports, rework and version checks.
 
 ## DevDelivery offline demos
 
@@ -115,6 +113,8 @@ The runner checks the exported copy against the candidate fingerprint. Merging a
 | Examples of rejected reports and retries | [Workflow tests](test/workflow.test.mjs) |
 
 Run `npm test` to check the project itself. Run `npm run setup` once before the first test. The exercise baselines deliberately contain failing tests, so use the project test script to limit discovery to the project's own test suite.
+
+</details>
 
 ## License
 
